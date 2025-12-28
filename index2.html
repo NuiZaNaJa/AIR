@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Air Service — Premium Booking</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Sarabun:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root { --apple-bg: #f5f5f7; --apple-blue: #0071e3; --apple-text: #1d1d1f; --radius: 20px; --red: #ff3b30; --green: #34c759; }
+        body { font-family: 'Inter', 'Sarabun', sans-serif; background: var(--apple-bg); color: var(--apple-text); margin: 0; padding-bottom: 50px; }
+        .container { max-width: 800px; margin: 0 auto; padding: 20px; }
+        
+        /* Language & Nav */
+        .header-top { display: flex; justify-content: space-between; align-items: center; padding: 15px 0; }
+        .lang-switch { display: flex; gap: 5px; background: #e5e5e7; padding: 4px; border-radius: 10px; }
+        .lang-btn { padding: 4px 12px; border-radius: 7px; font-size: 12px; cursor: pointer; border: none; background: transparent; font-weight: 600; }
+        .lang-btn.active { background: #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+
+        .nav { display: flex; justify-content: space-between; align-items: center; padding: 15px 0 30px; }
+        .nav #logo { font-size: 24px; font-weight: 600; letter-spacing: -0.5px; }
+        .nav a { color: var(--apple-blue); text-decoration: none; font-size: 14px; cursor: pointer; margin-left: 20px; }
+        
+        .card { background: rgba(255,255,255,0.8); backdrop-filter: blur(20px); border-radius: var(--radius); padding: 35px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); margin-bottom: 25px; }
+        h2, h3 { font-weight: 600; letter-spacing: -0.5px; }
+        label { display: block; font-size: 11px; font-weight: 600; color: #86868b; margin: 15px 0 5px 5px; text-transform: uppercase; }
+        input, select, textarea { width: 100%; padding: 14px; border: 1px solid #d2d2d7; border-radius: 12px; font-size: 16px; background: #fff; box-sizing: border-box; }
+        button { background: var(--apple-blue); color: #fff; border: none; padding: 16px; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; width: 100%; transition: 0.2s; margin-top: 10px; }
+        button:hover { opacity: 0.9; }
+        .hidden { display: none !important; }
+
+        /* Admin Dashboard */
+        .admin-toolbar { display: flex; gap: 10px; margin-bottom: 20px; overflow-x: auto; }
+        .tab-btn { background: #e5e5e7; color: var(--apple-text); padding: 10px 20px; border-radius: 10px; font-size: 13px; width: auto; margin: 0; border: none; cursor: pointer; }
+        .tab-btn.active { background: var(--apple-blue); color: #fff; }
+        .booking-item, .member-item { background: #fff; border-radius: 15px; padding: 15px; margin-bottom: 10px; border: 1px solid #e5e5e7; display: flex; justify-content: space-between; align-items: center; }
+        .status-tag { font-size: 10px; font-weight: 700; padding: 4px 8px; border-radius: 5px; text-transform: uppercase; background: #eee; }
+        .status-completed { background: #e8f9ee; color: #34c759; }
+        .btn-sm { width: auto; padding: 6px 12px; font-size: 12px; margin: 0 0 0 5px; }
+        .btn-red { background: var(--red); }
+        .btn-green { background: var(--green); }
+        .btn-test { background: #5856d6; }
+
+        /* Booking Elements */
+        .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-top: 10px; }
+        .cal-day { aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 10px; cursor: pointer; font-size: 13px; background: #fff; border: 1px solid #eee; }
+        .cal-day.selected { background: var(--apple-blue) !important; color: #fff; }
+        .cal-day.sunday-off { color: var(--red); background: #fff1f0; opacity: 0.5; cursor: not-allowed; }
+        .scroll-container { display: flex; overflow-x: auto; gap: 10px; padding: 10px 0; }
+        .option-card { min-width: 60px; padding: 10px; background: #fff; border: 2px solid #eee; border-radius: 12px; text-align: center; cursor: pointer; }
+        .option-card.selected { border-color: var(--apple-blue); background: #f0f7ff; }
+        .service-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .s-card { border: 2px solid #eee; border-radius: 15px; padding: 15px; text-align: center; cursor: pointer; transition: 0.2s; background: #fff; }
+        .s-card input { display: none; }
+        .s-card:has(input:checked) { border-color: var(--apple-blue); background: #f0f7ff; transform: scale(1.02); }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header-top">
+        <div id="logo" onclick="location.reload()" style="cursor:pointer; font-weight:600; font-size:24px;">ระบบจองคิวล้างแอร์ร้านวทยุทธ <br>อำเภอท่าม่วง จังหวัดกาญจนบุรี</div>
+        <div class="lang-switch">
+            <button id="btn-th" class="lang-btn active" onclick="setLang('th')">TH</button>
+            <button id="btn-en" class="lang-btn" onclick="setLang('en')">EN</button>
+        </div>
+    </div>
+
+    <div class="nav">
+        <div></div>
+        <div id="nav-links"></div>
+    </div>
+
+    <div id="admin-section" class="hidden">
+        <div class="admin-toolbar">
+            <button class="tab-btn active" onclick="switchAdminTab('dashboard')" data-i18n="tab_jobs">คิวงาน</button>
+            <button class="tab-btn" onclick="switchAdminTab('members')" data-i18n="tab_members">สมาชิก</button>
+            <button class="tab-btn" onclick="switchAdminTab('settings')" data-i18n="tab_settings">ตั้งค่า</button>
+        </div>
+        
+        <div id="tab-dashboard">
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 25px;">
+                <div style="background: #fff; padding: 20px; border-radius: 15px; text-align: center; border: 1px solid #e5e5e7;">
+                    <div style="font-size: 11px; color: #86868b; text-transform: uppercase; font-weight: 600;" data-i18n="stat_users">Users</div>
+                    <div id="s-users" style="font-size: 24px; font-weight: 600; color: var(--apple-blue);">0</div>
+                </div>
+                <div style="background: #fff; padding: 20px; border-radius: 15px; text-align: center; border: 1px solid #e5e5e7;">
+                    <div style="font-size: 11px; color: #86868b; text-transform: uppercase; font-weight: 600;" data-i18n="stat_bookings">Bookings</div>
+                    <div id="s-book" style="font-size: 24px; font-weight: 600; color: var(--apple-blue);">0</div>
+                </div>
+                <div style="background: #fff; padding: 20px; border-radius: 15px; text-align: center; border: 1px solid #e5e5e7;">
+                    <div style="font-size: 11px; color: #86868b; text-transform: uppercase; font-weight: 600;" data-i18n="stat_revenue">Revenue</div>
+                    <div id="s-money" style="font-size: 20px; font-weight: 600; color: var(--green);">0</div>
+                </div>
+            </div>
+            <div id="admin-list"></div>
+        </div>
+
+        <div id="tab-members" class="hidden">
+            <div class="card">
+                <h3 data-i18n="add_member_title">เพิ่มสมาชิกใหม่</h3>
+                <input type="text" id="m-name" placeholder="ชื่อ-นามสกุล">
+                <input type="text" id="m-phone" placeholder="เบอร์โทร">
+                <input type="email" id="m-email" placeholder="อีเมล">
+                <input type="text" id="m-user" placeholder="Username">
+                <input type="password" id="m-pass" placeholder="Password">
+                <button onclick="adminAddMember()" data-i18n="btn_save_member">บันทึกสมาชิก</button>
+            </div>
+            <div id="members-list"></div>
+        </div>
+
+        <div id="tab-settings" class="hidden">
+            <div class="card">
+                <h3 data-i18n="sys_settings">ตั้งค่าระบบ</h3>
+                <label data-i18n="admin_email_label">Admin Email (รับแจ้งเตือน)</label>
+                <input type="email" id="admin-email-config">
+                <label data-i18n="pp_label">เบอร์ PromptPay</label>
+                <input type="text" id="admin-pp-no">
+                <div style="display:flex; gap:10px; margin-top:15px;">
+                    <button onclick="saveConfig()" style="flex:2; margin-top:0;" data-i18n="btn_save_config">บันทึกการตั้งค่า</button>
+                    <button onclick="testEmail()" class="btn-test" style="flex:1; margin-top:0;">Test Email</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="auth-section" class="card hidden">
+        <div id="login-form">
+            <h2 data-i18n="login_title">เข้าสู่ระบบ</h2>
+            <label>Username</label><input type="text" id="l-user">
+            <label>Password</label><input type="password" id="l-pass">
+            <button onclick="login()" data-i18n="btn_signin">Sign In</button>
+            <p align="center"><span data-i18n="no_acc">ยังไม่มีบัญชี?</span> <a onclick="toggleAuth(true)" data-i18n="link_reg">สมัครสมาชิก</a></p>
+        </div>
+        <div id="reg-form" class="hidden">
+            <h2 data-i18n="reg_title">สมัครสมาชิก</h2>
+            <label data-i18n="f_name">ชื่อ</label><input type="text" id="r-name">
+            <label data-i18n="f_email">อีเมล</label><input type="email" id="r-email">
+            <label data-i18n="f_phone">เบอร์โทร</label><input type="text" id="r-phone">
+            <label>Username</label><input type="text" id="r-user">
+            <label>Password</label><input type="password" id="r-pass">
+            <button onclick="register()" data-i18n="btn_reg">Register</button>
+            <p align="center"><a onclick="toggleAuth(false)" data-i18n="link_back">กลับไปล็อกอิน</a></p>
+        </div>
+    </div>
+
+    <div id="booking-section" class="card hidden">
+        <h2 data-i18n="book_title">จองล้างแอร์</h2>
+        <form onsubmit="saveBooking(event)">
+            <label data-i18n="sel_svc">เลือกบริการ</label>
+            <div class="service-grid">
+                <label class="s-card">
+                    <input type="radio" name="svc" value="ปกติ (500฿)" checked onchange="updateUI()">
+                    <div class="s-box">
+                        <b style="display:block; font-size:16px;">Standard</b>
+                        <span style="display:block; font-size:11px; color:#86868b; margin: 4px 0;" data-i18n="std_desc">ล้างฟิวเตอร์ + ทำความสะอาดภายนอก</span>
+                        <div style="color:var(--apple-blue); font-weight:600; margin-top:5px;">500฿</div>
+                    </div>
+                </label>
+                <label class="s-card">
+                    <input type="radio" name="svc" value="Deep Clean (1200฿)" onchange="updateUI()">
+                    <div class="s-box">
+                        <b style="display:block; font-size:16px;">Deep Clean</b>
+                        <span style="display:block; font-size:11px; color:#86868b; margin: 4px 0;" data-i18n="deep_desc">ถอดล้างภายใน + ฆ่าเชื้อ</span>
+                        <div style="color:var(--apple-blue); font-weight:600; margin-top:5px;">1,200฿</div>
+                    </div>
+                </label>
+            </div>
+            <label data-i18n="f_qty">จำนวนเครื่อง</label><input type="number" id="b-qty" value="1" min="1" onchange="updateUI()">
+            <label data-i18n="f_date">เลือกวันที่</label><div id="date-grid" class="calendar-grid"></div>
+            <label data-i18n="f_time">เวลา</label><div id="time-scroll" class="scroll-container"></div>
+
+            <div id="guest-fields" class="hidden">
+                <label data-i18n="f_name">ชื่อผู้ติดต่อ</label><input type="text" id="b-name">
+                <label data-i18n="f_email">อีเมล</label><input type="email" id="b-email">
+                <label data-i18n="f_phone">เบอร์โทร</label><input type="text" id="b-phone">
+            </div>
+
+            <label data-i18n="f_address">สถานที่/ที่อยู่</label><textarea id="b-address" rows="2"></textarea>
+            
+            <div style="text-align:center; padding:20px; border:1px solid #ddd; border-radius:15px; margin-top:20px;">
+                <p><span data-i18n="f_total">ยอดชำระ</span>: <b id="pay-amount">500</b> <span data-i18n="baht">บาท</span></p>
+                <img id="qr-img" style="width:160px;">
+                <label data-i18n="f_slip">แนบสลิป</label><input type="file" id="slip-input" accept="image/*">
+            </div>
+            <button type="submit" data-i18n="btn_confirm_booking">ยืนยันการจอง</button>
+        </form>
+        <div id="history-container" class="hidden" style="margin-top:30px;">
+            <h3 data-i18n="history_title">ประวัติการจองของคุณ</h3>
+            <div id="user-bookings"></div>
+        </div>
+    </div>
+</div>
+
+<div id="detailModal" class="modal hidden" onclick="if(event.target==this)this.classList.add('hidden')" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); z-index:9999; display:flex; align-items:center; justify-content:center;">
+    <div style="background:#fff; padding:25px; border-radius:20px; width:90%; max-width:450px;">
+        <h3 id="det-title" data-i18n="details">รายละเอียด</h3>
+        <div id="booking-detail-body" style="font-size:14px; line-height:1.6;"></div>
+    </div>
+</div>
+
+<script>
+    const API = "http://192.168.1.112:5000/api";
+    let user = JSON.parse(localStorage.getItem('air_user'));
+    let pp_no = "0812345678";
+    let selectedDate = "";
+    let selectedTime = "08:00";
+    let currentLang = localStorage.getItem('lang') || 'th';
+
+    const translations = {
+        th: {
+            tab_jobs: "คิวงาน", tab_members: "สมาชิก", tab_settings: "ตั้งค่า",
+            stat_users: "ผู้ใช้งาน", stat_bookings: "การจอง", stat_revenue: "รายได้",
+            add_member_title: "เพิ่มสมาชิกใหม่", btn_save_member: "บันทึกสมาชิก",
+            sys_settings: "ตั้งค่าระบบ", admin_email_label: "Admin Email (รับแจ้งเตือน)",
+            pp_label: "เบอร์ PromptPay", btn_save_config: "บันทึกการตั้งค่า",
+            login_title: "เข้าสู่ระบบ", btn_signin: "Sign In", no_acc: "ยังไม่มีบัญชี?", link_reg: "สมัครสมาชิก",
+            reg_title: "สมัครสมาชิก", f_name: "ชื่อ-นามสกุล", f_email: "อีเมล", f_phone: "เบอร์โทร",
+            btn_reg: "สมัครสมาชิก", link_back: "กลับไปล็อกอิน",
+            book_title: "จองล้างแอร์", sel_svc: "เลือกบริการ",
+            std_desc: "ล้างฟิวเตอร์ + ทำความสะอาดภายนอก", deep_desc: "ถอดล้างภายใน + ฆ่าเชื้อ",
+            f_qty: "จำนวนเครื่อง", f_date: "เลือกวันที่", f_time: "เวลา", f_address: "สถานที่/ที่อยู่",
+            f_total: "ยอดชำระ", baht: "บาท", f_slip: "แนบสลิป", btn_confirm_booking: "ยืนยันการจอง",
+            history_title: "ประวัติการจองของคุณ", details: "รายละเอียด",
+            sign_out: "ออกจากระบบ", edit: "แก้ไข", delete: "ลบ", ok: "ตกลง"
+        },
+        en: {
+            tab_jobs: "Jobs", tab_members: "Members", tab_settings: "Settings",
+            stat_users: "Users", stat_bookings: "Bookings", stat_revenue: "Revenue",
+            add_member_title: "Add New Member", btn_save_member: "Save Member",
+            sys_settings: "System Settings", admin_email_label: "Admin Email (Alerts)",
+            pp_label: "PromptPay Number", btn_save_config: "Save Settings",
+            login_title: "Sign In", btn_signin: "Sign In", no_acc: "No account?", link_reg: "Create one",
+            reg_title: "Register", f_name: "Full Name", f_email: "Email", f_phone: "Phone",
+            btn_reg: "Register", link_back: "Back to Login",
+            book_title: "Air Service Booking", sel_svc: "Select Service",
+            std_desc: "Filter Clean + Exterior Wipe", deep_desc: "Internal Deep Clean + Disinfect",
+            f_qty: "Quantity", f_date: "Select Date", f_time: "Time", f_address: "Location/Address",
+            f_total: "Total", baht: "THB", f_slip: "Attach Slip", btn_confirm_booking: "Confirm Booking",
+            history_title: "Your Booking History", details: "Details",
+            sign_out: "Sign Out", edit: "Edit", delete: "Del", ok: "OK"
+        }
+    };
+
+    function setLang(lang) {
+        currentLang = lang;
+        localStorage.setItem('lang', lang);
+        document.getElementById('btn-th').classList.toggle('active', lang === 'th');
+        document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+        
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+            const key = el.getAttribute('data-i18n');
+            if (translations[lang][key]) el.innerText = translations[lang][key];
+        });
+        
+        renderCalendar(); 
+        if (user) {
+            const nav = document.getElementById('nav-links');
+            nav.innerHTML = `<span>${user.name}</span> <a onclick="logout()">${translations[currentLang].sign_out}</a>`;
+        }
+    }
+
+    async function init() {
+        const cRes = await fetch(`${API}/config`).catch(()=>null);
+        if(cRes) {
+            const conf = await cRes.json();
+            pp_no = conf.promptpay_no;
+            if(document.getElementById('admin-email-config')) document.getElementById('admin-email-config').value = conf.admin_email || "";
+            if(document.getElementById('admin-pp-no')) document.getElementById('admin-pp-no').value = pp_no;
+        }
+
+        const nav = document.getElementById('nav-links');
+        if(user) {
+            nav.innerHTML = `<span>${user.name}</span> <a onclick="logout()">${translations[currentLang].sign_out}</a>`;
+            if(user.role === 'admin') {
+                document.getElementById('admin-section').classList.remove('hidden');
+                loadAdmin(); loadMembers();
+            } else {
+                document.getElementById('booking-section').classList.remove('hidden');
+                document.getElementById('history-container').classList.remove('hidden');
+                loadUserHistory();
+            }
+        } else {
+            nav.innerHTML = `<a onclick="showAuth()">${translations[currentLang].btn_signin}</a>`;
+            document.getElementById('booking-section').classList.remove('hidden');
+            document.getElementById('guest-fields').classList.remove('hidden');
+        }
+        setLang(currentLang);
+        renderTime(); updateUI();
+    }
+
+    function renderCalendar() {
+        const cont = document.getElementById('date-grid'); 
+        if(!cont) return;
+        cont.innerHTML = "";
+        const today = new Date();
+        const daysLabel = currentLang === 'th' ? ['อา','จ','อ','พ','พฤ','ศ','ส'] : ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+        
+        daysLabel.forEach(d => {
+            const h = document.createElement('div');
+            h.style = "text-align:center; font-size:10px; font-weight:600; color:#86868b; padding-bottom:5px;";
+            h.innerText = d;
+            cont.appendChild(h);
+        });
+
+        for(let i=0; i<14; i++) {
+            const d = new Date(); d.setDate(today.getDate()+i);
+            const ds = d.toISOString().split('T')[0];
+            const isSun = d.getDay()===0;
+            const card = document.createElement('div');
+            card.className = `cal-day ${isSun?'sunday-off':''}`;
+            const monthLabel = d.toLocaleDateString(currentLang === 'th' ? 'th-TH' : 'en-US', {month:'short'});
+            card.innerHTML = `<b>${d.getDate()}</b><small>${monthLabel}</small>`;
+            if(!isSun){
+                if(!selectedDate) selectedDate = ds;
+                if(ds===selectedDate) card.classList.add('selected');
+                card.onclick = () => {
+                    document.querySelectorAll('.cal-day').forEach(e=>e.classList.remove('selected'));
+                    card.classList.add('selected'); selectedDate = ds;
+                };
+            }
+            cont.appendChild(card);
+        }
+    }
+
+    function renderTime() {
+        const times = ["08:00", "10:00", "12:00", "14:00", "16:00"];
+        document.getElementById('time-scroll').innerHTML = times.map(t => `
+            <div class="option-card ${t==='08:00'?'selected':''}" onclick="selectTime(this,'${t}')"><b>${t}</b></div>
+        `).join('');
+    }
+
+    function selectTime(el, t) {
+        document.querySelectorAll('.option-card').forEach(e=>e.classList.remove('selected'));
+        el.classList.add('selected'); selectedTime = t;
+    }
+
+    function updateUI() {
+        const svc = document.querySelector('input[name="svc"]:checked')?.value || "";
+        const qty = document.getElementById('b-qty').value;
+        const p = (svc.includes('ปกติ') ? 500 : 1200) * qty;
+        document.getElementById('pay-amount').innerText = p.toLocaleString();
+        document.getElementById('qr-img').src = `https://promptpay.io/${pp_no}/${p}.png`;
+    }
+
+    async function saveBooking(e) {
+        e.preventDefault();
+        const slip = document.getElementById('slip-input').files[0];
+        const payload = {
+            serviceType: document.querySelector('input[name="svc"]:checked').value,
+            date: selectedDate, time: selectedTime,
+            customerName: user ? user.name : document.getElementById('b-name').value,
+            customerEmail: user ? user.email : document.getElementById('b-email').value,
+            customerPhone: user ? user.phone : document.getElementById('b-phone').value,
+            address: document.getElementById('b-address').value,
+            price: parseInt(document.getElementById('pay-amount').innerText.replace(/,/g,'')),
+            customerId: user ? user.id : 'guest',
+            slip: slip ? await toBase64(slip) : null
+        };
+        const res = await fetch(`${API}/bookings`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) });
+        if(res.ok) { alert(currentLang==='th'?'จองสำเร็จ!':'Booking Success!'); location.reload(); }
+    }
+
+    async function loadAdmin() {
+        try {
+            const sRes = await fetch(`${API}/stats`).catch(() => null);
+            if (sRes && sRes.ok) {
+                const s = await sRes.json();
+                document.getElementById('s-users').innerText = s.user_count || 0;
+                document.getElementById('s-book').innerText = s.booking_count || 0;
+                document.getElementById('s-money').innerText = (s.revenue || 0).toLocaleString();
+            }
+            const bRes = await fetch(`${API}/bookings`);
+            const bks = await bRes.json();
+            const listCont = document.getElementById('admin-list');
+            listCont.innerHTML = bks.reverse().map(b => `
+                <div class="booking-item" onclick="showBookingDetail(${JSON.stringify(b).replace(/"/g, '&quot;')})">
+                    <div>
+                        <b>${b.customerName}</b> 
+                        <span class="status-tag ${b.status==='completed'?'status-completed':''}">${b.status}</span>
+                        <br><small>${b.date} | ${b.time} | ฿${b.price}</small>
+                    </div>
+                    <div onclick="event.stopPropagation()">
+                        ${b.status !== 'completed' ? `<button class="btn-sm btn-green" onclick="updateStatus(${b.id},'confirm')">${translations[currentLang].ok}</button>` : ''}
+                        <button class="btn-sm btn-red" onclick="deleteBooking(${b.id})">${translations[currentLang].delete}</button>
+                    </div>
+                </div>
+            `).join('');
+        } catch (err) { console.error(err); }
+    }
+
+    async function loadMembers() {
+        const us = await (await fetch(`${API}/users`)).json();
+        document.getElementById('members-list').innerHTML = us.map(u => `
+            <div class="member-item">
+                <div><b>${u.name}</b><br><small>${u.email || '-'}</small></div>
+                <div>
+                    <button class="btn-sm" onclick="editMember(${JSON.stringify(u).replace(/"/g, '&quot;')})">${translations[currentLang].edit}</button>
+                    ${u.role!=='admin'? `<button class="btn-sm btn-red" onclick="deleteMember(${u.id})">${translations[currentLang].delete}</button>` : ''}
+                </div>
+            </div>
+        `).join('');
+    }
+
+    async function editMember(u) {
+        const n = prompt(currentLang==='th'?"ชื่อใหม่:":"New Name:", u.name);
+        const e = prompt(currentLang==='th'?"อีเมลใหม่:":"New Email:", u.email || "");
+        if(n) {
+            await fetch(`${API}/users/${u.id}`, { 
+                method:'PUT', 
+                headers:{'Content-Type':'application/json'}, 
+                body:JSON.stringify({name:n, email:e, phone:u.phone}) 
+            });
+            loadMembers();
+        }
+    }
+
+    async function updateStatus(id, act) {
+        await fetch(`${API}/bookings/${id}/${act}`, { method:'POST' });
+        loadAdmin();
+    }
+
+    async function deleteBooking(id) {
+        if(confirm(currentLang==='th'?"ลบคิวจองนี้?":"Delete this booking?")) { await fetch(`${API}/bookings/${id}`, {method:'DELETE'}); loadAdmin(); }
+    }
+
+    async function deleteMember(id) {
+        if(confirm(currentLang==='th'?"ลบสมาชิกนี้?":"Delete this member?")) { await fetch(`${API}/users/${id}`, {method:'DELETE'}); loadMembers(); }
+    }
+
+    async function testEmail() {
+        const em = document.getElementById('admin-email-config').value;
+        if(!em) return alert("Error Email");
+        const res = await fetch(`${API}/test-email`, {
+            method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({email:em})
+        });
+        alert(res.ok ? "Sent!" : "Fail");
+    }
+
+    function showBookingDetail(b) {
+        document.getElementById('booking-detail-body').innerHTML = `
+            <b>Name:</b> ${b.customerName}<br>
+            <b>Tel:</b> ${b.customerPhone}<br>
+            <b>Email:</b> ${b.customerEmail || '-'}<br>
+            <b>Address:</b> ${b.address}<br>
+            <hr>
+            ${b.slip ? `<img src="${b.slip}" style="width:100%; border-radius:10px;">` : 'No Slip'}
+        `;
+        document.getElementById('detailModal').classList.remove('hidden');
+    }
+
+    async function login() {
+        const u = document.getElementById('l-user').value;
+        const p = document.getElementById('l-pass').value;
+        const res = await fetch(`${API}/login`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({username:u,password:p}) });
+        if(res.ok) { const d = await res.json(); localStorage.setItem('air_user', JSON.stringify(d.user)); location.reload(); }
+        else alert("Failed");
+    }
+
+    async function register() {
+        const payload = {
+            name: document.getElementById('r-name').value,
+            email: document.getElementById('r-email').value,
+            phone: document.getElementById('r-phone').value,
+            username: document.getElementById('r-user').value,
+            password: document.getElementById('r-pass').value
+        };
+        const res = await fetch(`${API}/register`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) });
+        if(res.ok) { alert("Success!"); toggleAuth(false); }
+    }
+
+    async function saveConfig() {
+        const pp = document.getElementById('admin-pp-no').value;
+        const em = document.getElementById('admin-email-config').value;
+        await fetch(`${API}/config`, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({promptpay_no:pp, admin_email:em})});
+        alert("Saved");
+    }
+
+    async function loadUserHistory() {
+        const bks = await (await fetch(`${API}/bookings`)).json();
+        const my = bks.filter(b => b.customerId === user.id);
+        document.getElementById('user-bookings').innerHTML = my.reverse().map(b => `
+            <div class="booking-item">
+                <div><b>${b.serviceType}</b><br><small>${b.date} ${b.time}</small></div>
+                <span class="status-tag ${b.status==='completed'?'status-completed':''}">${b.status}</span>
+            </div>
+        `).join('');
+    }
+
+    function toggleAuth(isReg) {
+        document.getElementById('login-form').classList.toggle('hidden', isReg);
+        document.getElementById('reg-form').classList.toggle('hidden', !isReg);
+    }
+    function showAuth() {
+        document.getElementById('booking-section').classList.add('hidden');
+        document.getElementById('auth-section').classList.remove('hidden');
+    }
+    function logout() { localStorage.removeItem('air_user'); location.reload(); }
+    function switchAdminTab(t) {
+        ['dashboard','members','settings'].forEach(x => document.getElementById('tab-'+x).classList.add('hidden'));
+        document.getElementById('tab-'+t).classList.remove('hidden');
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        event.target.classList.add('active');
+    }
+    const toBase64 = file => new Promise(r => { const rd = new FileReader(); rd.readAsDataURL(file); rd.onload = () => r(rd.result); });
+
+    init();
+</script>
+</body>
+</html>
